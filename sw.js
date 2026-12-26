@@ -1,6 +1,6 @@
 // Offline app-shell cache for the static GitHub Pages deployment.
 // Bump VERSION whenever the deployed shell changes so clients receive the new build.
-const VERSION = "build-6bc280635eb0";
+const VERSION = "build-d7ad807367b2";
 const CACHE_NAME = `citong-speed-math-${VERSION}`;
 const scopeUrl = new URL(self.registration.scope);
 
