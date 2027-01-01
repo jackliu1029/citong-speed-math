@@ -59,7 +59,7 @@ function build(){
  for(let k=0;k<8;k++){let a,b,ans,txt;
    if(Math.random()<.6){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(10-a));ans=a+b;txt=a+' + '+b+' = ?'}
    else{a=2+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*a);ans=a-b;txt=a+' − '+b+' = ?'}
-   let o=new Set([ans]);while(o.size<4){let v=ans+[-2,-1,1,2][Math.floor(Math.random()*4)];if(v>=0&&v<=10)o.add(v)}
+   let o=new Set([ans]);for(let d of shuffle([-3,-2,-1,1,2,3,4,-4])){if(o.size>=4)break;let v=ans+d;if(v>=0&&v<=10)o.add(v)}while(o.size<4)o.add(Math.floor(Math.random()*11))
    qs.push({stage:'第一关 · 口算小火箭',q:txt,opts:shuffle([...o]),ans:ans,say:txt.replace('?','几').replace('+','加').replace('−','减').replace('=','等于'),math:true});}
  // 关2 识字 6题：听/看拼音选字，形近字干扰
  const zi=[['rì','日',['目','白','田']],['yuè','月',['用','目','朋']],['shān','山',['出','上','三']],['shuǐ','水',['小','永','冰']],['huǒ','火',['大','天','人']],['mù','木',['本','禾','米']]];
