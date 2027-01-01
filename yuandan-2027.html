@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>刘熠元旦小闯关</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#fff7e6,#ffe9ec 55%,#e8f4ff);min-height:100vh;color:#333}
+.wrap{max-width:640px;margin:0 auto;padding:24px 18px 40px;text-align:center}
+h1{font-size:34px;margin:14px 0 4px}.sub{color:#888;margin:0 0 18px}
+.card{background:#fff;border-radius:24px;padding:26px 20px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.stage{color:#e86a92;font-weight:700;letter-spacing:2px}
+.q{font-size:56px;font-weight:800;margin:22px 0;min-height:76px}
+.q.small{font-size:34px;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{font:inherit;border:0;cursor:pointer;border-radius:18px}
+.opt{font-size:36px;font-weight:700;padding:26px 8px;background:#f3f7ff;border:3px solid #dbe7ff;min-height:96px}
+.opt:active{transform:scale(.97)}.opt.ok{background:#e2f7e5;border-color:#57c46a}.opt.no{background:#ffe3e3;border-color:#f08a8a}
+.big{font-size:24px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff8fab,#ffb26b);padding:20px 34px;width:100%;margin-top:18px;min-height:72px}
+.ghost{background:#fff;color:#666;border:2px solid #eee;font-size:18px;padding:14px 22px;margin-top:12px}
+.bar{height:12px;background:#f0f0f0;border-radius:99px;overflow:hidden;margin:16px 0 4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb26b,#ff8fab);transition:width .3s}
+.feedback{font-size:24px;font-weight:700;min-height:34px;margin-top:16px}
+.stars{font-size:44px;letter-spacing:6px}
+.note{text-align:left;background:#fffaf0;border-radius:16px;padding:16px 18px;line-height:1.8;font-size:16px}
+.hidden{display:none}
+</style></head><body><div class="wrap">
+<p style="text-align:left;margin:0"><a href="./" style="color:#e86a92;font-weight:700;text-decoration:none;font-size:18px">← 回学习乐园</a></p>
+<h1>🎆 刘熠元旦小闯关</h1><p class="sub">三关 · 大约10分钟 · 爸爸陪着玩，不用赶时间</p>
+<div class="card">
+<div id="start">
+<p style="font-size:20px;line-height:1.8">第一关：口算小火箭 🚀<br>第二关：识字找朋友 🔍<br>第三关：元旦组词 🎈</p>
+<button class="big" onclick="startGame()">开始闯关 ▶</button>
+<button class="ghost" onclick="speak('你好刘熠，元旦快乐，我们一起闯关吧')">🔊 先听听声音</button>
+</div>
+<div id="game" class="hidden">
+<div class="stage" id="stage"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="q" id="q"></div>
+<div class="opts" id="opts"></div>
+<div class="feedback" id="fb"></div>
+<button class="ghost" onclick="speak(currentSay)">🔊 读给我听</button>
+</div>
+<div id="end" class="hidden">
+<div class="stars" id="stars"></div>
+<h2 id="endTitle"></h2>
+<div class="note" id="report"></div>
+<button class="big" onclick="location.reload()">再玩一次 ↻</button>
+</div>
+</div>
+<p class="sub" style="margin-top:16px">玩完把结果页截图发回来，我就知道按钮大小、朗读和节奏合不合适，再调学习乐园。</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let qs=[],i=0,right=0,times=[],t0=0,currentSay='',lock=false;
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function build(){
+ qs=[];
+ // 关1 口算10以内 8题
+ for(let k=0;k<8;k++){let a,b,ans,txt;
+   if(Math.random()<.6){a=1+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*(10-a));ans=a+b;txt=a+' + '+b+' = ?'}
+   else{a=2+Math.floor(Math.random()*9);b=1+Math.floor(Math.random()*a);ans=a-b;txt=a+' − '+b+' = ?'}
+   let o=new Set([ans]);while(o.size<4){let v=ans+[-2,-1,1,2][Math.floor(Math.random()*4)];if(v>=0&&v<=10)o.add(v)}
+   qs.push({stage:'第一关 · 口算小火箭',q:txt,opts:shuffle([...o]),ans:ans,say:txt.replace('?','几').replace('+','加').replace('−','减').replace('=','等于'),math:true});}
+ // 关2 识字 6题：听/看拼音选字，形近字干扰
+ const zi=[['rì','日',['目','白','田']],['yuè','月',['用','目','朋']],['shān','山',['出','上','三']],['shuǐ','水',['小','永','冰']],['huǒ','火',['大','天','人']],['mù','木',['本','禾','米']]];
+ shuffle(zi).forEach(z=>qs.push({stage:'第二关 · 识字找朋友',q:'哪个字读 “'+z[0]+'” ？',small:true,opts:shuffle([z[1],...z[2]]),ans:z[1],say:'哪个字读 '+z[0]}));
+ // 关3 组词 4题
+ const ci=[['元',['旦','天','月','年'],'元旦'],['新',['年','天','月','日'],'新年'],['快',['乐','天','好','大'],'快乐'],['学',['校','生','习','字'],'学校']];
+ ci.forEach(c=>qs.push({stage:'第三关 · 元旦组词',q:'“'+c[0]+'” 和哪个字是好朋友？',small:true,opts:shuffle([...c[1]]),ans:c[2][1],say:c[0]+'，和哪个字组成一个词'}));
+}
+function startGame(){build();i=0;right=0;times=[];$('start').classList.add('hidden');$('game').classList.remove('hidden');show()}
+function show(){lock=false;const c=qs[i];$('stage').textContent=c.stage+' · 第 '+(i+1)+' / '+qs.length+' 题';
+ $('prog').style.width=(i/qs.length*100)+'%';
+ $('q').textContent=c.q;$('q').className='q'+(c.small?' small':'');$('fb').textContent='';currentSay=c.say;
+ $('opts').innerHTML='';c.opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>pick(b,o);$('opts').appendChild(b)});
+ t0=Date.now();}
+function pick(b,o){if(lock)return;lock=true;const c=qs[i];const dt=(Date.now()-t0)/1000;if(c.math)times.push(dt);
+ if(String(o)===String(c.ans)){right++;b.classList.add('ok');$('fb').textContent=['答对啦！🎉','太棒了！⭐','就是它！👏'][Math.floor(Math.random()*3)];speak('答对啦')}
+ else{b.classList.add('no');$('fb').textContent='差一点，正确答案是 '+c.ans+' 💪';speak('正确答案是'+c.ans);
+  [...$('opts').children].forEach(x=>{if(x.textContent==c.ans)x.classList.add('ok')})}
+ setTimeout(()=>{i++;i<qs.length?show():finish()},1400);}
+function finish(){$('game').classList.add('hidden');$('end').classList.remove('hidden');
+ const avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length):0;
+ const star=right>=16?3:right>=12?2:1;
+ $('stars').textContent='⭐'.repeat(star)+'☆'.repeat(3-star);
+ $('endTitle').textContent='闯关完成，元旦快乐！🎆';
+ $('report').innerHTML='<b>给爸爸看的结果</b><br>答对：'+right+' / '+qs.length+' 题<br>口算平均每题：'+avg.toFixed(1)+' 秒（之前约4.5秒，看看有没有变快）<br>顺手观察三件事：按钮够不够大、朗读清不清楚、玩到最后还想不想继续。截图发我，我按这个调学习乐园。';}
+</script></body></html>
